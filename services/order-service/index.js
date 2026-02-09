@@ -1,4 +1,5 @@
 const express = require("express");
+const dotenv = require("dotenv");
 const { createProducer } = require("../../shared/kafka/client");
 
 const app = express();
