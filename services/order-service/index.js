@@ -1,6 +1,7 @@
 const express = require("express");
-const dotenv = require("dotenv");
 const { createProducer } = require("../../shared/kafka/client");
+const buildEvent = require("../../shared/kafka/eventBuilder");
+const EVENTS = require("../../shared/types/events");
 
 const app = express();
 app.use(express.json());
@@ -17,13 +18,16 @@ async function startServer() {
       status: "CREATED",
     };
 
+    // Build proper event structure
+    const event = buildEvent(EVENTS.ORDER_CREATED, order);
+
     // Publish event to Kafka
     await producer.send({
-      topic: "order.created",
-      messages: [{ value: JSON.stringify(order) }],
+      topic: EVENTS.ORDER_CREATED,
+      messages: [{ value: JSON.stringify(event) }],
     });
 
-    console.log("Order event sent:", order);
+    console.log("Order event sent:", event);
 
     res.json({ success: true, order });
   });
